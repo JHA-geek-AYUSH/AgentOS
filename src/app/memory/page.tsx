@@ -345,11 +345,11 @@ export default function MemoryPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-8 pb-20">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div className="space-y-1">
-          <h1 className="text-3xl font-semibold tracking-tight">Memory</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Memory</h1>
           <p className="text-muted-foreground text-sm">
-            Professional persistence and agent context.
+            {memories.length > 0 ? `${memories.length} stored ${memories.length === 1 ? 'memory' : 'memories'}` : 'No memories yet — add one to get started.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -373,7 +373,7 @@ export default function MemoryPage() {
       </div>
 
       {/* Main Search & Filters */}
-      <div className="space-y-4 sticky top-0 z-20 bg-background/95 backdrop-blur-md pb-4 pt-1 border-b border-border/40">
+      <div className="space-y-3 sticky top-0 z-20 bg-background/95 backdrop-blur-md pb-4 pt-1 border-b border-border/40">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
@@ -389,7 +389,7 @@ export default function MemoryPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 overflow-x-auto pb-2 no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           <button
             onClick={() => setMemoryFilter('all')}
             className={cn(
@@ -461,16 +461,28 @@ export default function MemoryPage() {
               <p className="text-muted-foreground font-medium">Retrieving memory nodes...</p>
             </div>
           ) : filteredMemories.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4 border-2 border-dashed border-border/50 rounded-3xl bg-muted/10">
-              <div className="size-16 rounded-3xl bg-muted/30 flex items-center justify-center">
-                <Brain className="size-8 text-muted-foreground/40" />
+            <div className="flex flex-col items-center justify-center py-20 gap-4 border border-border/30 rounded-3xl bg-card/50">
+              <div className="size-16 rounded-3xl bg-primary/10 flex items-center justify-center">
+                <Brain className="size-8 text-primary/60" />
               </div>
               <div className="text-center px-6">
-                <h3 className="font-bold text-lg mb-1">No Memories Found</h3>
+                <h3 className="font-bold text-lg mb-1">
+                  {memorySearchQuery ? 'No matches found' : 'No memories yet'}
+                </h3>
                 <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-                  Try adjusting your search or filters to see more results.
+                  {memorySearchQuery
+                    ? 'Try a different search term or clear the filter.'
+                    : 'Click "Add Memory" to store your first piece of knowledge.'}
                 </p>
               </div>
+              {!memorySearchQuery && (
+                <button
+                  onClick={() => setIsAddDialogOpen(true)}
+                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
+                >
+                  Add your first memory
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid gap-5">
