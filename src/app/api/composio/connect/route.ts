@@ -20,14 +20,15 @@ export async function POST(request: NextRequest) {
 
     const internalUser = await getOrCreateClerkUser(clerkUserId);
     const router = getToolRouter();
-    
-    // Create or get session for the user
-    const session = await router.getOrCreateSession("osap-main", internalUser.id);
-    
-    // Initiate authentication for the toolkit
-    const authState = await router.initiateAuth(session.id, toolkit);
 
-    return NextResponse.json({ 
+    const session = await router.getOrCreateSession("osap-main", internalUser.id);
+
+    // Twitter/X uses OAuth1 — pass the correct scheme
+    const twitterSlugs = ['twitter', 'x', 'twitter_v2'];
+    const authScheme = twitterSlugs.includes(toolkit.toLowerCase()) ? 'OAUTH1' : 'OAUTH2';
+    const authState = await router.initiateAuth(session.id, toolkit, authScheme);
+
+    return NextResponse.json({
       authUrl: authState.linkUrl || null,
       status: authState.status,
       connectedAccountId: authState.connectedAccountId

@@ -229,7 +229,7 @@ export function useApiCollections() {
   const [collections, setCollections] = useState<ApiCollection[]>([
     {
       id: 'default',
-      name: 'OSAP API',
+      name: 'AgentOS API',
       requests: [
         { id: '1', name: 'List Tasks', method: 'GET', url: '/api/tasks', headers: {}, collection: 'default' },
         { id: '2', name: 'Create Task', method: 'POST', url: '/api/tasks', headers: { 'Content-Type': 'application/json' }, body: '{}', collection: 'default' },

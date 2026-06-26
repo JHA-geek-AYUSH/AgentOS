@@ -1,9 +1,30 @@
 -- Migration: Decouple users table from auth.users so Clerk users can be stored
 -- Run this in the Supabase SQL Editor
 
--- 1. Drop old trigger/function if they exist
+-- 1. Drop the old trigger and function that linked to auth.users
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 DROP FUNCTION IF EXISTS handle_new_user();
+
+-- 2. Drop old RLS policies that rely on auth.uid() = id
+DROP POLICY IF EXISTS "Users can view own profile" ON users;
+DROP POLICY IF EXISTS "Users can update own profile" ON users;
+DROP POLICY IF EXISTS "Users can insert own profile" ON users;
+DROP POLICY IF EXISTS "Users can manage own tasks" ON tasks;
+DROP POLICY IF EXISTS "Users can manage own task steps" ON task_steps;
+DROP POLICY IF EXISTS "Users can manage own executions" ON executions;
+DROP POLICY IF EXISTS "Users can manage own memories" ON memory_nodes;
+
+-- 3. Recreate users table without the auth.users FK constraint
+--    We keep existing rows if any, then alter the PK to be self-managed.
+--    If table is empty (fresh project) this is straightforward.
+--    If you have data, this will recreate the table - back up first.
+
+-- Option A: If the table is NEW / EMPTY — drop and recreate cleanly:
+DROP TABLE IF EXISTS memory_nodes CASCADE;
+DROP TABLE IF EXISTS executions CASCADE;
+DROP TABLE IF EXISTS task_steps CASCADE;
+DROP TABLE IF EXISTS tasks CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
 
 -- Recreate users WITHOUT the auth.users FK
 CREATE TABLE users (

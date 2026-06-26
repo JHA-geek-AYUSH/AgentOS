@@ -21,13 +21,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { DbTask, TaskPlan } from '@/types/database';
-import { useAnonymousUser } from '@/lib/use-anonymous-user';
+import { useUser } from '@clerk/nextjs';
 import { TaskCard } from '@/components/task-card';
 
 type FilterStatus = 'all' | 'running' | 'done' | 'failed';
 
 export default function TasksPage() {
-  const { anonymousId } = useAnonymousUser();
+  const { isLoaded, isSignedIn } = useUser();
   const [tasks, setTasks] = useState<DbTask[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -35,10 +35,10 @@ export default function TasksPage() {
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
 
   const fetchTasks = useCallback(async () => {
-    if (!anonymousId) return;
-    
+    if (!isSignedIn) return;
+
     try {
-      const response = await fetch(`/api/tasks?anonymousId=${anonymousId}`);
+      const response = await fetch('/api/tasks');
       if (response.ok) {
         const data = await response.json();
         setTasks(data.tasks || []);
@@ -48,15 +48,17 @@ export default function TasksPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [anonymousId]);
+  }, [isSignedIn]);
 
   useEffect(() => {
-    if (anonymousId) {
+    if (isLoaded && isSignedIn) {
       fetchTasks();
-      const interval = setInterval(fetchTasks, 10000); // Reduced from 5s to 10s
+      const interval = setInterval(fetchTasks, 10000);
       return () => clearInterval(interval);
+    } else if (isLoaded && !isSignedIn) {
+      setIsLoading(false);
     }
-  }, [anonymousId, fetchTasks]);
+  }, [isLoaded, isSignedIn, fetchTasks]);
 
   const filteredTasks = tasks.filter((task) => {
     const matchesSearch =

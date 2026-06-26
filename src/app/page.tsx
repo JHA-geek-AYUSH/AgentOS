@@ -279,7 +279,7 @@ export default function HomePage() {
     };
   }, []);
 
-  const installCommand = "bun install osap";
+  const installCommand = "bun install agentos";
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#080706] text-white">
@@ -292,21 +292,10 @@ export default function HomePage() {
           <header className="flex h-20 items-center justify-between border-b border-white/[0.06]">
             <Link href="/" className="flex items-center gap-3">
               <LogoMark />
-              <span className="text-xl font-semibold tracking-normal">osap</span>
+              <span className="text-xl font-semibold tracking-normal">agentos</span>
             </Link>
 
-            <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-400 md:flex">
-              {[
-                { label: "Platform", href: "#platform" },
-                { label: "Solutions", href: "#features" },
-                { label: "Customers", href: "#features" },
-                { label: "Pricing", href: "#features" }
-              ].map((item) => (
-                <a key={item.label} href={item.href} className="transition-colors hover:text-white">
-                  {item.label}
-                </a>
-              ))}
-            </nav>
+            <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-400 md:flex" />
 
             <div className="flex items-center gap-3">
               <Link href="/chat" className="hidden rounded-full border border-white/12 px-4 py-2 text-sm font-semibold text-zinc-200 transition-colors hover:border-white/30 hover:text-white sm:inline-flex">
@@ -334,12 +323,12 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-7 max-w-xl text-lg leading-8 text-zinc-300">
-                OSAP turns commands into observable work across apps, memory, tools, and developer environments with layered control from prompt to execution.
+                AgentOS turns commands into observable work across apps, memory, tools, and developer environments with layered control from prompt to execution.
               </p>
 
               <div className="mt-9 max-w-2xl">
                 <CommandInput
-                  placeholder="Ask OSAP to plan, code, search, or automate..."
+                  placeholder="Ask AgentOS to plan, code, search, or automate..."
                   onSubmit={(value) => console.log("Command:", value)}
                 />
               </div>
@@ -403,7 +392,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <LogoMark />
-            <span className="font-semibold text-zinc-200">OSAP</span>
+            <span className="font-semibold text-zinc-200">AgentOS</span>
           </div>
           <div className="flex flex-wrap gap-4">
             {["Memory", "Tools", "Dev", "Agent"].map((item) => (

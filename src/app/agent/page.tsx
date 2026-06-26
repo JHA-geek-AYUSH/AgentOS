@@ -57,10 +57,13 @@ import {
   Workflow,
   TimerReset,
   ActivitySquare,
+  Save,
 } from 'lucide-react';
 import type { Agent, AgentThought, AgentPlan, AgentStep, BackgroundTask } from '@/lib/agent';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { SaveAgentDialog } from '@/components/agent/save-agent-dialog';
+import { MyAgentsDrawer } from '@/components/agent/my-agents-drawer';
 
 const AUTONOMOUS_MODES = [
   {
@@ -105,7 +108,13 @@ export default function AgentPage() {
   const [executionCount, setExecutionCount] = useState(0);
   const [lastCheckTime, setLastCheckTime] = useState<string | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
-  
+
+  // Persistent agents (Save as Agent + NANDA publishing)
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [myAgentsOpen, setMyAgentsOpen] = useState(false);
+  const [agentsRefreshKey, setAgentsRefreshKey] = useState(0);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const autonomousIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const timedIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -115,6 +124,47 @@ export default function AgentPage() {
     createAgent();
     loadTasks();
   }, []);
+
+  // Handle /agent?import=<slug|urn> deep link → clone into My Agents.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const importRef = params.get('import');
+    if (!importRef) return;
+
+    const body = importRef.startsWith('urn:')
+      ? { locator: importRef }
+      : { slug: importRef };
+
+    fetch('/api/agents/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (res.ok) {
+          setImportNotice(`Imported "${data.agent.name}" into My Agents.`);
+          setAgentsRefreshKey((k) => k + 1);
+          setMyAgentsOpen(true);
+        } else {
+          setImportNotice(data.error || 'Import failed');
+        }
+      })
+      .catch(() => setImportNotice('Import failed'))
+      .finally(() => {
+        // Clean the param so a refresh doesn't re-import.
+        const url = new URL(window.location.href);
+        url.searchParams.delete('import');
+        window.history.replaceState({}, '', url.toString());
+      });
+  }, []);
+
+  // Map the current run config to the persisted runConfig shape.
+  const buildRunConfig = (): Record<string, number> => {
+    if (mode === 'timed') return { durationMinutes: duration, intervalMinutes };
+    if (mode === 'interval') return { intervalMinutes };
+    return {};
+  };
 
   // Countdown timer for timed mode
   useEffect(() => {
@@ -208,7 +258,11 @@ export default function AgentPage() {
       });
       const data = await response.json();
       if (data.agent) setAgent(data.agent);
-      if (data.task) setTasks(prev => [data.task, ...prev]);
+      if (data.task)
+        setTasks(prev => [
+          data.task,
+          ...prev.filter(t => t.id !== data.task.id),
+        ]);
       setExecutionCount(prev => prev + 1);
       return true;
     } catch (error) {
@@ -486,6 +540,18 @@ export default function AgentPage() {
                   Last: {lastCheckTime}
                 </Badge>
               )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setAgentsRefreshKey((k) => k + 1);
+                  setMyAgentsOpen(true);
+                }}
+                className="gap-1.5"
+              >
+                <Bot className="size-4" />
+                <span className="hidden sm:inline">My Agents</span>
+              </Button>
               <Button size="sm" variant="outline" onClick={loadTasks}>
                 <RefreshCw className="size-4" />
               </Button>
@@ -632,7 +698,22 @@ Examples:
                     Stop Autonomous
                   </Button>
                 )}
+                <Button
+                  variant="outline"
+                  onClick={() => setSaveDialogOpen(true)}
+                  disabled={!taskInput.trim()}
+                  title="Save this task as a reusable, publishable agent"
+                >
+                  <Save className="size-4 mr-2" />
+                  Save as Agent
+                </Button>
               </div>
+
+              {importNotice && (
+                <div className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs text-primary">
+                  {importNotice}
+                </div>
+              )}
             </div>
           </Card>
 
@@ -933,6 +1014,26 @@ Examples:
           )}
         </div>
       </div>
+
+      <SaveAgentDialog
+        open={saveDialogOpen}
+        onOpenChange={setSaveDialogOpen}
+        defaults={{
+          taskTemplate: taskInput,
+          runMode: mode,
+          runConfig: buildRunConfig(),
+        }}
+        onSaved={() => {
+          setAgentsRefreshKey((k) => k + 1);
+          setMyAgentsOpen(true);
+        }}
+      />
+
+      <MyAgentsDrawer
+        open={myAgentsOpen}
+        onOpenChange={setMyAgentsOpen}
+        refreshKey={agentsRefreshKey}
+      />
     </div>
   );
 }
