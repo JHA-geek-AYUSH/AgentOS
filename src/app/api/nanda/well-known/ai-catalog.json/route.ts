@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { nandaConfig } from '@/lib/nanda/config';
+import { corsPreflight, withCors } from '@/lib/nanda/cors';
 
 export const dynamic = 'force-dynamic';
+
+export function OPTIONS() {
+  return corsPreflight();
+}
 
 // Catalog discovery doc. Reachable at the convention-standard
 // /.well-known/ai-catalog.json (and /api/nanda/.well-known/ai-catalog.json)
@@ -22,9 +27,9 @@ export async function GET() {
     },
   };
   return new NextResponse(JSON.stringify(doc), {
-    headers: {
+    headers: withCors({
       'content-type': 'application/ai-catalog+json',
       'cache-control': 'public, max-age=300',
-    },
+    }),
   });
 }

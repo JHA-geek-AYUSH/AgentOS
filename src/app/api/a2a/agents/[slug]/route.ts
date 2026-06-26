@@ -3,10 +3,15 @@ import * as repo from '@/lib/agents/repo';
 import { buildAgentCard } from '@/lib/nanda/card';
 import { runSandboxAgent } from '@/lib/agents/runtime';
 import { nandaConfig } from '@/lib/nanda/config';
+import { corsPreflight, withCors } from '@/lib/nanda/cors';
 
 export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ slug: string }> };
+
+export function OPTIONS() {
+  return corsPreflight();
+}
 
 // --- Simple in-memory rate limiter (per process). docs/prd.md §11 ----
 const PER_MINUTE = 10;
@@ -42,10 +47,13 @@ export async function GET(_request: NextRequest, { params }: Params) {
   const { slug } = await params;
   const agent = await repo.getPublicBySlug(slug);
   if (!agent) {
-    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return NextResponse.json(
+      { error: 'Not found' },
+      { status: 404, headers: withCors() }
+    );
   }
-  return new NextResponse(JSON.stringify(agent.card ?? buildAgentCard(agent)), {
-    headers: { 'content-type': 'application/a2a-agent-card+json' },
+  return new NextResponse(JSON.stringify(buildAgentCard(agent)), {
+    headers: withCors({ 'content-type': 'application/a2a-agent-card+json' }),
   });
 }
 
@@ -56,13 +64,16 @@ export async function POST(request: NextRequest, { params }: Params) {
   if (!nandaConfig.runtimeEnabled) {
     return NextResponse.json(
       { error: 'Runtime disabled (NANDA_RUNTIME_ENABLED=false).' },
-      { status: 503 }
+      { status: 503, headers: withCors() }
     );
   }
 
   const agent = await repo.getPublicBySlug(slug);
   if (!agent) {
-    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return NextResponse.json(
+      { error: 'Not found' },
+      { status: 404, headers: withCors() }
+    );
   }
 
   const ip = clientIp(request);
@@ -73,7 +84,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   ) {
     return NextResponse.json(
       { error: 'Rate limit exceeded. Clone the agent to run it without limits.' },
-      { status: 429 }
+      { status: 429, headers: withCors() }
     );
   }
 
@@ -97,5 +108,5 @@ export async function POST(request: NextRequest, { params }: Params) {
 
   const result = await runSandboxAgent(agent, message);
   const status = result.status === 'failed' ? 502 : 200;
-  return NextResponse.json(result, { status });
+  return NextResponse.json(result, { status, headers: withCors() });
 }
