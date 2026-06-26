@@ -1,4 +1,8 @@
-import { generatePlan } from '@/lib/glm';
+import { generatePlan } from '@/lib/claude';
+import Anthropic from '@anthropic-ai/sdk';
+
+const _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const _MODEL = 'claude-opus-4-8';
 import { getContextForTaskWithKnowledge, storeMemory as hydraStoreMemory } from '@/lib/hydra';
 import { createMemoryNode } from '@/lib/database';
 import { summarizeForMemory } from '@/lib/executor-enhanced';
@@ -124,7 +128,7 @@ export interface Correction {
 
 const defaultAgentConfig: AgentConfig = {
   id: '',
-  name: 'OSAP Agent',
+  name: 'AgentOS Agent',
   capabilities: ['reasoning', 'planning', 'execution', 'learning'],
   maxRetries: 3,
   timeoutMs: 300000,
@@ -400,10 +404,7 @@ Output your thought process in JSON format:
   }
 
   private async callLLM(prompt: string): Promise<Record<string, unknown>> {
-    const apiKey = process.env.GLM_API_KEY;
-    const apiUrl = process.env.GLM_API_URL || 'https://api.z.ai/api/coding/paas/v4';
-
-    if (!apiKey) {
+    if (!process.env.ANTHROPIC_API_KEY) {
       return {
         thought: 'API key not configured - operating in fallback mode',
         reasoning: 'Cannot call LLM without API key',
@@ -413,32 +414,19 @@ Output your thought process in JSON format:
     }
 
     try {
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: 'glm-5.1',
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.7,
-          max_tokens: 1024,
-        }),
+      const message = await _anthropic.messages.create({
+        model: _MODEL,
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: prompt }],
       });
 
-      if (!response.ok) {
-        throw new Error(`LLM API error: ${response.status}`);
-      }
+      const content = message.content[0]?.type === 'text' ? message.content[0].text : null;
 
-      const data = await response.json();
-      const content = data.choices?.[0]?.message?.content;
-      
-      if (!content) throw new Error('No response from LLM');
+      if (!content) throw new Error('No response from Claude');
 
       return extractJSON(content);
     } catch (error) {
-      console.error('[AgentOrchestrator] LLM call failed:', error);
+      console.error('[AgentOrchestrator] Claude call failed:', error);
       throw error;
     }
   }

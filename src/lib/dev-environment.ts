@@ -36,11 +36,11 @@ const defaultFiles: FileNode[] = [
         id: 'index.ts',
         name: 'index.ts',
         type: 'file',
-        content: `// Welcome to OSAP Dev Environment
+        content: `// Welcome to AgentOS Dev Environment
 // Start building your project here
 
 export function main() {
-  console.log("Hello from OSAP!");
+  console.log("Hello from AgentOS!");
 }
 
 main();
@@ -77,7 +77,7 @@ export function debounce<T extends (...args: any[]) => any>(
     name: 'package.json',
     type: 'file',
     content: JSON.stringify({
-      name: 'osap-project',
+      name: 'agentos-project',
       version: '1.0.0',
       scripts: {
         dev: 'ts-node src/index.ts',
@@ -92,9 +92,9 @@ export function debounce<T extends (...args: any[]) => any>(
     id: 'README.md',
     name: 'README.md',
     type: 'file',
-    content: `# My OSAP Project
+    content: `# My AgentOS Project
 
-Built with OSAP Dev Environment.
+Built with AgentOS Dev Environment.
 
 ## Getting Started
 

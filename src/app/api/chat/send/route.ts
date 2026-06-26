@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getOrCreateClerkUser, createTask } from '@/lib/database';
-import { analyzeIntent, generatePlan } from '@/lib/glm';
+import { analyzeIntent, generatePlan } from '@/lib/claude';
 import { executeTask } from '@/lib/executor-enhanced';
 import { storeMemory, recallMemories } from '@/lib/hydra';
 
@@ -54,9 +54,8 @@ export async function POST(req: NextRequest) {
         Clerk ID: ${clerkUserId}
       `.split('\n').map(l => l.trim()).join('\n');
 
-      const synthesized = await import('@/lib/glm').then(m => 
-        m.generateSynthesizedResponse(message, context, userFacts)
-      );
+      const { generateSynthesizedResponse } = await import('@/lib/claude');
+      const synthesized = await generateSynthesizedResponse(message, context, userFacts);
 
       return NextResponse.json({ 
         type: 'memory', 

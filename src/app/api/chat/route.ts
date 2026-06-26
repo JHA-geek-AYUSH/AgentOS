@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getOrCreateClerkUser } from '@/lib/database';
 import { getComposioTools } from '@/lib/composio';
+import Anthropic from '@anthropic-ai/sdk';
 
-const GLM_API_URL = process.env.GLM_API_URL || 'https://api.z.ai/api/coding/paas/v4/chat/completions';
-const GLM_API_KEY = process.env.GLM_API_KEY;
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const MODEL = 'claude-opus-4-8';
 
 interface ChatTask {
   id: string;
@@ -109,7 +110,7 @@ export async function POST(request: NextRequest) {
       ? `\n\nAvailable tools you can use:\n${composioToolsList.slice(0, 10).map(t => `- ${t.name}: ${t.description}`).join('\n')}`
       : '';
 
-    const systemPrompt = `You are OSAP, a helpful AI assistant with access to tools.
+    const systemPrompt = `You are AgentOS, a helpful AI assistant with access to tools.
 ${memoryContext ? `Relevant memories from user:\n${memoryContext}\n` : ''}
 When user asks to remember/store/save something, acknowledge and confirm.
 When appropriate, use available tools to help user.
@@ -121,25 +122,21 @@ Respond directly and concisely.`;
       { role: 'user', content: input },
     ];
 
-    const response = await fetch(GLM_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${GLM_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'glm-5.1',
-        messages,
-        max_tokens: 800,
-      }),
+    const claudeMessages = messages
+      .filter((m: { role: string; content: string }) => m.role !== 'system')
+      .map((m: { role: string; content: string }) => ({
+        role: m.role as 'user' | 'assistant',
+        content: m.content,
+      }));
+
+    const claudeResponse = await anthropic.messages.create({
+      model: MODEL,
+      max_tokens: 800,
+      system: messages.find((m: { role: string; content: string }) => m.role === 'system')?.content,
+      messages: claudeMessages,
     });
 
-    if (!response.ok) {
-      return NextResponse.json({ error: `GLM error: ${response.status}` }, { status: 500 });
-    }
-
-    const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content || 'No response';
+    const reply = claudeResponse.content[0]?.type === 'text' ? claudeResponse.content[0].text : 'No response';
 
     const userTasks = inMemoryTasks.get(effectiveUserId) || [];
     userTasks.unshift({

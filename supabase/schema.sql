@@ -1,4 +1,4 @@
--- OSAP Database Schema
+-- AgentOS Database Schema
 -- Run this in Supabase SQL Editor
 
 -- Enable UUID extension
