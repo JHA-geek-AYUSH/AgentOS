@@ -74,7 +74,7 @@ export function CommandInput({
           placeholder={placeholder}
           rows={1}
           disabled={disabled}
-          className="flex-1 bg-transparent border-0 outline-none resize-none text-foreground placeholder:text-muted-foreground min-h-[24px] max-h-[120px]"
+          className="flex-1 bg-transparent border-0 outline-none resize-none text-foreground placeholder:text-muted-foreground min-h-[24px] max-h-[120px] font-sans"
         />
         <Button
           size="icon"
@@ -91,7 +91,7 @@ export function CommandInput({
       </div>
 
       {isFocused && (
-        <div className="absolute bottom-3 left-4 text-[10px] text-muted-foreground">
+        <div className="absolute bottom-3 left-4 text-[10px] text-muted-foreground font-sans">
           Press Enter to execute · Shift + Enter for new line
         </div>
       )}

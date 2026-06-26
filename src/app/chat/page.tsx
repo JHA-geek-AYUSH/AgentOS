@@ -6,11 +6,19 @@ import { ChatHeader } from '@/components/chat/ChatHeader';
 import { MessageBubble } from '@/components/chat/MessageBubble';
 import { ChatInput } from '@/components/chat/ChatInput';
 import { SuggestedPrompts } from '@/components/chat/SuggestedPrompts';
-import type { ChatMessage, MessageStatus, ToolExecutionCard } from '@/types/chat';
+import type { ChatMessage, ToolExecutionCard } from '@/types/chat';
 import { useAuth } from '@/lib/use-auth';
 import { LoginModal } from '@/components/login-modal';
+import { PageSurface } from '@/components/layout';
 
 const SESSION_STORAGE_KEY = 'osap_chat_history';
+
+interface TaskStepResponse {
+  tool_name: string;
+  description?: string;
+  status?: string;
+  tool_output?: unknown;
+}
 
 export default function ChatPage() {
   const { user, isLoaded } = useUser();

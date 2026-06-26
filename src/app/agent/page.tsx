@@ -468,7 +468,7 @@ export default function AgentPage() {
                 <Bot className="size-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl md:text-2xl font-bold tracking-tight">Autonomous Agent</h1>
+                <h1 className="text-xl md:text-2xl font-semibold tracking-tight">Autonomous Agent</h1>
                 <p className="text-xs md:text-sm text-muted-foreground">
                   AI-powered automation for any task
                 </p>

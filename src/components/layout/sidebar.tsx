@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import {
-  Home,
   ListTodo,
   Brain,
   Code2,
@@ -61,12 +60,18 @@ export function Sidebar() {
 
   return (
     <TooltipProvider>
-      <aside className="fixed left-0 top-0 bottom-0 w-20 z-40 flex flex-col border-r border-border/50 bg-sidebar">
+      <aside className="fixed left-0 top-0 bottom-0 w-20 z-40 flex flex-col border-r border-white/10 bg-[#08090a]/92 shadow-2xl shadow-black/30 backdrop-blur-xl">
         <div className="flex flex-col items-center py-6 gap-2">
-          <Image src="/LOGO.png" alt="AgentOS" width={40} height={40} className="rounded-xl" />
+          <Link href="/">
+            <div className="relative size-10 rounded-xl border border-white/15 bg-white text-zinc-950 shadow-[0_0_28px_rgba(255,255,255,0.12)] cursor-pointer hover:scale-105 transition-transform duration-200" title="Go to home">
+              <div className="absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-zinc-950" />
+              <div className="absolute left-2.5 top-2.5 size-1.5 rounded-full bg-zinc-950" />
+              <div className="absolute bottom-2.5 right-2.5 size-1.5 rounded-full bg-zinc-950" />
+            </div>
+          </Link>
         </div>
 
-        <Separator className="mx-auto w-12" />
+        <Separator className="mx-auto w-12 bg-white/10" />
 
         <nav className="flex-1 flex flex-col items-center py-6 gap-2">
           {navItems.map((item) => {
@@ -83,8 +88,8 @@ export function Sidebar() {
                         buttonVariants({ variant: 'ghost', size: 'icon' }),
                         'size-12 rounded-xl transition-all duration-200 flex items-center justify-center',
                         isActive
-                          ? 'bg-primary/10 text-primary hover:bg-primary/15'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                          ? 'bg-teal-300/10 text-teal-200 ring-1 ring-teal-200/20 hover:bg-teal-300/15'
+                          : 'text-zinc-500 hover:text-white hover:bg-white/[0.06]'
                       )}
                     />
                   }
@@ -99,7 +104,7 @@ export function Sidebar() {
           })}
         </nav>
 
-        <div className="flex flex-col items-center py-6 gap-2 border-t border-border/50">
+        <div className="flex flex-col items-center py-6 gap-2 border-t border-white/10">
           <Tooltip>
             <TooltipTrigger
               render={
@@ -107,7 +112,7 @@ export function Sidebar() {
                   href="/profile"
                   className={cn(
                     buttonVariants({ variant: 'ghost', size: 'icon' }),
-                    'size-12 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center'
+                    'size-12 rounded-xl text-zinc-500 hover:text-white hover:bg-white/[0.06] flex items-center justify-center'
                   )}
                 />
               }
