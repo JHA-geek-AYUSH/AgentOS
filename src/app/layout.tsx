@@ -15,12 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OSAP — Personal Agent OS",
+  title: "AgentOS — Personal Agent OS",
   description: "Your AI-powered personal agent that executes tasks across apps with persistent memory.",
   keywords: ["agent", "AI", "automation", "personal assistant", "memory"],
-  authors: [{ name: "OSAP" }],
+  authors: [{ name: "AgentOS" }],
   openGraph: {
-    title: "OSAP — Personal Agent OS",
+    title: "AgentOS — Personal Agent OS",
     description: "Your AI-powered personal agent that executes tasks across apps with persistent memory.",
     type: "website",
   },

@@ -57,7 +57,7 @@ export default function ChatPage() {
       {
         id: `agent-welcome-${Date.now()}`,
         role: 'agent',
-        content: `Hey ${user?.firstName || 'there'} 👋 I'm your OSAP agent. I can fetch your emails, manage GitHub, search the web, remember things, and more. What would you like me to do?`,
+        content: `Hey ${user?.firstName || 'there'} 👋 I'm your AgentOS agent. I can fetch your emails, manage GitHub, search the web, remember things, and more. What would you like me to do?`,
         status: 'done',
         timestamp: new Date().toISOString(),
       }
