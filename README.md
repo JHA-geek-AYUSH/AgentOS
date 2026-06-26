@@ -24,10 +24,20 @@ Run any task on autopilot. The agent loops Claude through a task repeatedly on t
 - **Timed** — runs for a set duration then stops
 - **Interval** — runs every N minutes like a cron job
 
+- <img width="1513" height="1017" alt="image" src="https://github.com/user-attachments/assets/9eb62248-4cb6-40e4-ab16-fa37d6bcdf4a" />
+
+
 While running, you can watch the agent's execution plan, reasoning thoughts, and confidence scores in real time.
 
 ### Memory (`/memory`)
 A persistent knowledge store for your agent. Memories are typed (Fact, Preference, Context, Interaction, Task Summary, Output), importance-scored, and searchable. Backed by Supabase with optional semantic search via HydraDB.
+<img width="1520" height="540" alt="image" src="https://github.com/user-attachments/assets/95f680b3-ee9e-4664-861c-6ac1124bc90e" />
+<img width="1137" height="1018" alt="image" src="https://github.com/user-attachments/assets/d84d58aa-7a2c-4518-8720-2f9cbf7e7ddf" />
+<img width="1531" height="951" alt="image" src="https://github.com/user-attachments/assets/67022453-56f8-4cfe-a1f7-71bbca490bde" />
+<img width="1086" height="643" alt="image" src="https://github.com/user-attachments/assets/9da0edb7-9a01-486b-a609-739b85b84241" />
+<img width="1469" height="853" alt="image" src="https://github.com/user-attachments/assets/b9204fcf-e0a5-4d6f-9df9-619eac19115a" />
+<img width="422" height="689" alt="image" src="https://github.com/user-attachments/assets/22cedbe9-3dcd-4e86-b34f-aa2291a6bdbb" />
+<img width="1427" height="918" alt="image" src="https://github.com/user-attachments/assets/2ba80996-9d22-4e63-9acb-198f583f525f" />
 
 ### Dev Environment (`/dev`)
 A browser-based developer workspace with:
