@@ -22,9 +22,9 @@ export async function GET(_request: Request, { params }: Params) {
         { status: 404, headers: withCors() }
       );
     }
-    // Rebuild from the row so the card always reflects the latest shape;
-    // fall back to the cached card if rebuild is unavailable.
-    const card = buildAgentCard(agent) ?? agent.card;
+    // Rebuild from the row so the card always reflects the latest shape
+    // (e.g. agents published before `tags` was added to the card).
+    const card = buildAgentCard(agent);
     return new NextResponse(JSON.stringify(card), {
       headers: withCors({
         'content-type': 'application/a2a-agent-card+json',
