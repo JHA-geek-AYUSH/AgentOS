@@ -16,14 +16,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
       <TooltipProvider>
-        <div className={cn('min-h-screen', theme === 'light' ? 'light' : 'dark')}>
+        <div className={cn('min-h-screen bg-[#08090a]', theme === 'light' ? 'light' : 'dark')}>
           {!isLanding && (
             <>
               <div className="hidden md:block">
                 <Sidebar />
               </div>
               <main className={cn(
-                "md:pl-20 transition-all w-full",
+                "md:pl-20 transition-all w-full bg-[#08090a]",
                 pathname === '/chat' 
                   ? "h-[100dvh] overflow-hidden" 
                   : "min-h-screen pb-24 md:pb-0"

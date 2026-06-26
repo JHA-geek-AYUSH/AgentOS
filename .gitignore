@@ -75,3 +75,6 @@ vercel.json
 .kiro/
 .windsurf/
 skills-lock.json
+
+# clerk configuration (can include secrets)
+/.clerk/

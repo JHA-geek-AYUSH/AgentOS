@@ -239,7 +239,7 @@ export default function ProfilePage() {
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Profile</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Profile</h1>
           <p className="text-muted-foreground text-sm">Manage your OSAP account and integration preferences</p>
         </div>
         <div className="relative z-50">
