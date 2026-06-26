@@ -1,4 +1,5 @@
-import { Bot, Trash2, PlusCircle } from 'lucide-react';
+import Image from 'next/image';
+import { Trash2, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
@@ -20,8 +21,8 @@ export function ChatHeader({ isThinking, onClear, onNew }: ChatHeaderProps) {
       <header className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-background/80 backdrop-blur-md sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="size-10 rounded-xl bg-slate-900 flex items-center justify-center border border-slate-800 transition-all duration-300 hover:scale-105 shadow-sm group">
-              <Bot className="size-5 text-white transition-transform duration-300 group-hover:rotate-12" />
+            <div className="size-10 rounded-xl bg-slate-900 flex items-center justify-center border border-slate-800 transition-all duration-300 hover:scale-105 shadow-sm overflow-hidden">
+              <Image src="/LOGO.png" alt="AgentOS" width={40} height={40} className="invert" />
             </div>
             <div 
               className={cn(

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -62,9 +63,7 @@ export function Sidebar() {
     <TooltipProvider>
       <aside className="fixed left-0 top-0 bottom-0 w-20 z-40 flex flex-col border-r border-border/50 bg-sidebar">
         <div className="flex flex-col items-center py-6 gap-2">
-          <div className="size-10 rounded-2xl bg-primary/10 flex items-center justify-center">
-            <span className="text-lg font-bold text-primary">O</span>
-          </div>
+          <Image src="/LOGO.png" alt="AgentOS" width={40} height={40} className="rounded-xl" />
         </div>
 
         <Separator className="mx-auto w-12" />
