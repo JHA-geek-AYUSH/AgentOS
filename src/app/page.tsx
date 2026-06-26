@@ -295,18 +295,7 @@ export default function HomePage() {
               <span className="text-xl font-semibold tracking-normal">osap</span>
             </Link>
 
-            <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-400 md:flex">
-              {[
-                { label: "Platform", href: "#platform" },
-                { label: "Solutions", href: "#features" },
-                { label: "Customers", href: "#features" },
-                { label: "Pricing", href: "#features" }
-              ].map((item) => (
-                <a key={item.label} href={item.href} className="transition-colors hover:text-white">
-                  {item.label}
-                </a>
-              ))}
-            </nav>
+            <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-400 md:flex" />
 
             <div className="flex items-center gap-3">
               <Link href="/chat" className="hidden rounded-full border border-white/12 px-4 py-2 text-sm font-semibold text-zinc-200 transition-colors hover:border-white/30 hover:text-white sm:inline-flex">
