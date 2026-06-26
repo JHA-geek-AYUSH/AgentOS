@@ -2,7 +2,7 @@ import { generatePlan } from '@/lib/claude';
 import Anthropic from '@anthropic-ai/sdk';
 
 const _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const _MODEL = 'claude-opus-4-8';
+const _MODEL = 'claude-sonnet-4-6';
 import { getContextForTaskWithKnowledge, storeMemory as hydraStoreMemory } from '@/lib/hydra';
 import { createMemoryNode } from '@/lib/database';
 import { summarizeForMemory } from '@/lib/executor-enhanced';

@@ -524,6 +524,7 @@ export class ComposioToolRouter {
         },
         body: JSON.stringify({
           toolkit: toolkitSlug,
+          auth_scheme: authScheme,
         }),
       });
 

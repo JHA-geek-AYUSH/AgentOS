@@ -5,7 +5,7 @@ import { getComposioTools } from '@/lib/composio';
 import Anthropic from '@anthropic-ai/sdk';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const MODEL = 'claude-opus-4-8';
+const MODEL = 'claude-sonnet-4-6';
 
 interface ChatTask {
   id: string;
