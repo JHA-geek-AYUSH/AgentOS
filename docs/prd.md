@@ -2,7 +2,7 @@
 
 **Owner:** Paramarsh Labs
 **Status:** Draft v1 (implementation-ready)
-**Surface:** AgentOS (`OSAP`) — Next.js 16 App Router, Supabase, Clerk, Anthropic SDK, Composio
+**Surface:** AgentOS — Next.js 16 App Router, Supabase, Clerk, Anthropic SDK, Composio
 **Feature:** Create persistent agents in `/agent` and auto-publish them to the NANDA directory so anyone can discover, fetch, and use them.
 
 ---

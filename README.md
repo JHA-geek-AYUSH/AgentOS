@@ -1,19 +1,19 @@
 # AgentOS — Personal Agent OS
 
-OSAP is an AI-powered personal operating system that turns natural language commands into real work across apps, memory, tools, and developer environments. Powered by Claude Sonnet and built on Next.js 16.
+AgentOS is an AI-powered personal operating system that turns natural language commands into real work across apps, memory, tools, and developer environments. Powered by Claude Sonnet and built on Next.js 16.
 
 ---
 
 ## What it does
 
-OSAP gives you a unified interface to run tasks, automate workflows, write code, and manage memory — all driven by a single AI agent that remembers context across sessions.
+AgentOS gives you a unified interface to run tasks, automate workflows, write code, and manage memory — all driven by a single AI agent that remembers context across sessions.
 
 ---
 
 ## Core Features
 
 ### Chat (`/chat`)
-Talk to your agent in natural language. OSAP understands your intent — whether you want to store something in memory, recall past context, execute a task, or get a direct answer — and routes it to the right handler automatically.
+Talk to your agent in natural language. AgentOS understands your intent — whether you want to store something in memory, recall past context, execute a task, or get a direct answer — and routes it to the right handler automatically.
 
 ### Tasks (`/tasks`)
 Every request that requires multi-step execution becomes a tracked task. Tasks are broken down into a step-by-step plan by Claude, executed tool-by-tool, and stored in Supabase with full status tracking (pending → running → success / failed).
