@@ -1,13 +1,9 @@
 import { generatePlan } from '@/lib/claude';
-import Anthropic from '@anthropic-ai/sdk';
-
-const _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const _MODEL = 'claude-sonnet-4-6';
 import { getContextForTaskWithKnowledge, storeMemory as hydraStoreMemory } from '@/lib/hydra';
 import { createMemoryNode } from '@/lib/database';
 import { summarizeForMemory } from '@/lib/executor-enhanced';
 import { executeTool } from '@/lib/tools-enhanced';
-import { executeComposioToolCall } from '@/lib/composio';
+import { executeComposioToolCall } from '@/lib/composio/index';
 import { DEFAULT_POLICY } from '@/lib/tool-categories';
 import { extractJSON } from '../json';
 
@@ -404,7 +400,7 @@ Output your thought process in JSON format:
   }
 
   private async callLLM(prompt: string): Promise<Record<string, unknown>> {
-    if (!process.env.ANTHROPIC_API_KEY) {
+    if (!process.env.GROQ_API_KEY) {
       return {
         thought: 'API key not configured - operating in fallback mode',
         reasoning: 'Cannot call LLM without API key',
@@ -414,19 +410,32 @@ Output your thought process in JSON format:
     }
 
     try {
-      const message = await _anthropic.messages.create({
-        model: _MODEL,
-        max_tokens: 1024,
-        messages: [{ role: 'user', content: prompt }],
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-120b',
+          max_tokens: 1024,
+          messages: [{ role: 'user', content: prompt }],
+        }),
       });
 
-      const content = message.content[0]?.type === 'text' ? message.content[0].text : null;
+      if (!response.ok) {
+        const rawText = await response.text();
+        throw new Error(`Groq request failed: ${response.status} ${response.statusText} - ${rawText}`);
+      }
 
-      if (!content) throw new Error('No response from Claude');
+      const data = await response.json();
+      const content = data.choices?.[0]?.message?.content;
+
+      if (!content) throw new Error('No response from Groq');
 
       return extractJSON(content);
     } catch (error) {
-      console.error('[AgentOrchestrator] Claude call failed:', error);
+      console.error('[AgentOrchestrator] Groq call failed:', error);
       throw error;
     }
   }

@@ -1,12 +1,39 @@
-import Anthropic from '@anthropic-ai/sdk';
 import type { TaskPlan, PlanStep } from '@/types/database';
 import { extractJSON } from './json';
 
-const client = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
+// Groq's API is OpenAI-compatible — no SDK needed, plain fetch works.
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODEL = 'openai/gpt-oss-120b';
 
-const MODEL = 'claude-sonnet-4-6';
+async function callGroq(system: string, userContent: string, maxTokens: number): Promise<string> {
+  const response = await fetch(GROQ_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: maxTokens,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: userContent },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    const rawText = await response.text();
+    throw new Error(`Groq request failed: ${response.status} ${response.statusText} - ${rawText}`);
+  }
+
+  const data = await response.json();
+  const content = data.choices?.[0]?.message?.content;
+  if (!content) {
+    throw new Error('No response from Groq');
+  }
+  return content;
+}
 
 export interface GeneratePlanInput {
   userInput: string;
@@ -36,17 +63,31 @@ export async function generatePlan(
   memoryContext: string = '',
   executionHistory: any[] = []
 ): Promise<{ plan: TaskPlan; reasoning: string } | { error: string }> {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return { error: 'ANTHROPIC_API_KEY not configured' };
+  if (!process.env.GROQ_API_KEY) {
+    return { error: 'GROQ_API_KEY not configured' };
   }
 
   const systemPrompt = `You are a task planning AI. Generate a JSON execution plan for the given task.
 Return ONLY valid JSON, no markdown fences, no explanation.
 
+RULE #1, ABOVE ALL ELSE: If the request asks you to DO something (raise/create/open an issue, send an email, post a message, create an event, star a repo, etc.), your job is to output "steps" that call the real tool to perform that action RIGHT NOW. You are not a tutorial generator. Writing out manual click-by-click instructions instead of calling the tool is ALWAYS WRONG, with zero exceptions, even if past memory shows you doing that before — that was a mistake, not a pattern to repeat. If you catch yourself about to write "open a browser", "navigate to", "click the button", or similar — stop, and instead emit the matching tool step.
+
+Worked example — this exact shape applies to any "raise/create an issue in <repo url>, title: <title>" request:
+Input: "raise an issue in https://github.com/owner/repo, title: my title"
+Correct output:
+{
+  "goal": "Create a GitHub issue in owner/repo",
+  "answer": null,
+  "steps": [
+    { "id": "step_1", "order": 1, "tool": "github_create_issue", "input": { "owner": "owner", "repo": "repo", "title": "my title" }, "description": "Creating GitHub issue", "depends_on": [] }
+  ]
+}
+WRONG output (never do this): { "answer": "1. Open a browser and go to...", "steps": [] }
+
 Format:
 {
   "goal": "string describing the overall goal",
-  "answer": "direct answer if this is a simple question, otherwise null",
+  "answer": "direct answer ONLY for genuine questions with no action requested, otherwise null",
   "steps": [
     {
       "id": "step_1",
@@ -72,14 +113,15 @@ Composio Tools (Access to 250+ Apps: Gmail, GitHub, Slack, Discord, Twitter, Goo
 ITERATIVE EXECUTION (AGENTIC LOOP):
 You are running in a loop. You will be provided with the results of your previous tool executions for this task.
 - If a previous step fetched IDs but not details (e.g. gmail_list_messages returned IDs but you need the email body), you MUST output follow-up steps using the relevant _GET_ tool (e.g. gmail_get_message) using those IDs.
-- If the goal is fully met based on the execution history, output an "answer" and NO "steps".
+- If the goal is fully met based on the execution history (i.e. the tool has actually already run successfully in THIS execution history, not just described in old memory), output an "answer" and NO "steps".
 - If the goal is NOT met, output the next logical "steps" to proceed.
 - Do NOT repeat failed steps with the exact same inputs. Think carefully and adjust the tool slug or input parameters.
+- Memory context below may contain past conversations, including past mistakes where manual instructions were given instead of calling a tool. Do NOT imitate that style — memory is background context only, it never overrides RULE #1.
 
 Always use "tool" field for tool names and "input" field for parameters.
 Use "description" for a human-readable, brief explanation of what the step is doing (e.g., "Fetching recent emails", "Retrieving message content"). Do NOT just say "Executing tool_name...".
 
-For simple questions, or if the task is thoroughly completed based on tool history — answer directly in the "answer" field with an empty steps array.`;
+For simple questions with no action requested, or if the task is thoroughly completed based on ACTUAL tool execution history in this loop — answer directly in the "answer" field with an empty steps array.`;
 
   const memorySection = memoryContext
     ? `\n\nRelevant memories from past interactions:\n${memoryContext}`
@@ -92,25 +134,14 @@ For simple questions, or if the task is thoroughly completed based on tool histo
   const userContent = `Break down this request into steps:\n\n"${input}"${memorySection}${historySection}`;
 
   try {
-    console.log('[Claude] Calling API with model:', MODEL);
-    const message = await client.messages.create({
-      model: MODEL,
-      max_tokens: 2048,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: userContent }],
-    });
-
-    const content = message.content[0]?.type === 'text' ? message.content[0].text : null;
-
-    if (!content) {
-      return { error: 'No response from Claude' };
-    }
+    console.log('[Groq] Calling API with model:', MODEL);
+    const content = await callGroq(systemPrompt, userContent, 2048);
 
     let parsed;
     try {
       parsed = extractJSON(content);
     } catch (e) {
-      return { error: `Failed to parse Claude response: ${e instanceof Error ? e.message : 'Unknown error'}. Raw: ${content.substring(0, 100)}` };
+      return { error: `Failed to parse Groq response: ${e instanceof Error ? e.message : 'Unknown error'}. Raw: ${content.substring(0, 100)}` };
     }
 
     if (!parsed.steps || !Array.isArray(parsed.steps)) {
@@ -139,7 +170,7 @@ For simple questions, or if the task is thoroughly completed based on tool histo
     };
   } catch (error) {
     return {
-      error: `Claude request failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      error: `Groq request failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
     };
   }
 }
@@ -157,8 +188,8 @@ export interface AnalyzeIntentOutput {
 export async function analyzeIntent(
   input: AnalyzeInputInput
 ): Promise<AnalyzeIntentOutput | GLMError> {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return { error: 'ANTHROPIC_API_KEY not configured' };
+  if (!process.env.GROQ_API_KEY) {
+    return { error: 'GROQ_API_KEY not configured' };
   }
 
   const systemPrompt = `Analyze user input and determine their intent. Output JSON:
@@ -177,19 +208,7 @@ Intents:
 - unknown: Cannot determine intent`;
 
   try {
-    const message = await client.messages.create({
-      model: MODEL,
-      max_tokens: 512,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: input.userInput }],
-    });
-
-    const content = message.content[0]?.type === 'text' ? message.content[0].text : null;
-
-    if (!content) {
-      return { error: 'No response from Claude' };
-    }
-
+    const content = await callGroq(systemPrompt, input.userInput, 512);
     const parsed = extractJSON(content);
 
     return {
@@ -209,7 +228,7 @@ export async function generateSynthesizedResponse(
   context: string,
   userFacts: string = ''
 ): Promise<string> {
-  if (!process.env.ANTHROPIC_API_KEY) return 'Synthesis failed: API key missing';
+  if (!process.env.GROQ_API_KEY) return 'Synthesis failed: API key missing';
 
   const systemPrompt = `You are a high-quality, friendly AI agent (AgentOS).
 Your goal is to answer the user's question using the provided context and facts.
@@ -223,40 +242,26 @@ RULES:
 6. Use professional markdown formatting if needed for lists, but keep it minimal.`;
 
   try {
-    const message = await client.messages.create({
-      model: MODEL,
-      max_tokens: 1024,
-      system: systemPrompt,
-      messages: [
-        {
-          role: 'user',
-          content: `Current User Profile Facts:\n${userFacts}\n\nRelevant Context/Memories:\n${context}\n\nUser Question: "${query}"`,
-        },
-      ],
-    });
-
-    return message.content[0]?.type === 'text'
-      ? message.content[0].text
-      : "I'm not sure, I'll need more context.";
+    const content = await callGroq(
+      systemPrompt,
+      `Current User Profile Facts:\n${userFacts}\n\nRelevant Context/Memories:\n${context}\n\nUser Question: "${query}"`,
+      1024
+    );
+    return content;
   } catch (error) {
-    console.error('[Claude Synthesis] Error:', error);
+    console.error('[Groq Synthesis] Error:', error);
     return 'I encountered an error trying to remember that.';
   }
 }
 
 export async function testClaudeConnection(): Promise<{ success: boolean; error?: string }> {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return { success: false, error: 'ANTHROPIC_API_KEY not configured' };
+  if (!process.env.GROQ_API_KEY) {
+    return { success: false, error: 'GROQ_API_KEY not configured' };
   }
 
   try {
-    const message = await client.messages.create({
-      model: MODEL,
-      max_tokens: 10,
-      messages: [{ role: 'user', content: 'Say "OK".' }],
-    });
-
-    return message.content.length > 0 ? { success: true } : { success: false, error: 'Empty response' };
+    const content = await callGroq('You are a helpful assistant.', 'Say "OK".', 10);
+    return content.length > 0 ? { success: true } : { success: false, error: 'Empty response' };
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
   }

@@ -4,18 +4,18 @@ import { getAgentOrchestrator } from '@/lib/agent/orchestrator';
 import { getBackgroundTaskManager } from '@/lib/agent/background-tasks';
 import { getOrCreateClerkUser } from '@/lib/database';
 import { executeTool } from '@/lib/tools-enhanced';
-import { executeComposioToolCall } from '@/lib/composio';
+import { executeComposioToolCall } from '@/lib/composio/index';
 import { formatStepResult, summarizeForMemory } from '@/lib/executor-enhanced';
 import { DEFAULT_POLICY } from '@/lib/tool-categories';
 import { storeMemory as hydraStoreMemory } from '@/lib/hydra';
 import { createMemoryNode } from '@/lib/database';
 
+// github_create_issue/github_get_issues intentionally excluded: those built-ins require a raw
+// GITHUB_TOKEN and bypass the working Composio OAuth connection. Let them fall through to Composio.
 const BUILT_IN_TOOLS = [
   'memory_store', 
   'memory_recall', 
   'http_request', 
-  'github_create_issue', 
-  'github_get_issues', 
   'email_send', 
   'twitter_post', 
   'composio_search_tools', 

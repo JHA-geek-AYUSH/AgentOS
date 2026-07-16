@@ -305,7 +305,9 @@ export async function executeTask(
     const composioUserId = internalUserId;
     console.log(`[Executor] Using composioUserId: ${composioUserId} for Composio tools`);
 
-    const BUILT_IN_TOOLS = ['memory_store', 'memory_recall', 'http_request', 'github_create_issue', 'github_get_issues', 'email_send', 'twitter_post'];
+    // github_create_issue/github_get_issues intentionally excluded: those built-ins require a raw
+    // GITHUB_TOKEN and bypass the working Composio OAuth connection. Let them fall through to Composio.
+    const BUILT_IN_TOOLS = ['memory_store', 'memory_recall', 'http_request', 'email_send', 'twitter_post'];
 
     const MAX_ITERATIONS = 3; // Reduced from 4 - most tasks complete in 2-3 iterations
     let iterations = 0;
